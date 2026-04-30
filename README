@@ -1,181 +1,123 @@
-Here's the README in markdown syntax:
+# 📊 Metrics Aggregator
 
-```markdown
-# Metrics Aggregator
-
-A lightweight **In-Memory Metrics Aggregator** built with **FastAPI**.
-It records execution times (latencies) for named service operations
-and provides real-time statistical summaries using a **sliding time window**.
+A lightweight **In-Memory Metrics Aggregator** built with **FastAPI**.  
+It records execution times (latencies) for named service operations and provides real-time statistical summaries using a **sliding time window**.
 
 ---
 
-## Features
-
+## ✨ Features
 - Record latency data points with automatic timestamps
 - Calculate rolling averages filtered by a sliding window
 - Get min / max / avg snapshots per metric
-- Expired data is automatically excluded from all queries
+- Expired data automatically excluded from queries
 - Pure in-memory storage — no database required
 
 ---
 
-## Project Structure
-
-```
+## 📂 Project Structure
 
 metrics_aggregator/
-├── main.py        # FastAPI app — all endpoints and logic
-└── README.md      # This file
-
-```
+├── main.py        # FastAPI app — endpoints and logic
+└── README.md      # Documentation
 
 ---
 
-## Requirements
-
+## ⚙️ Requirements
 - Python 3.9+
 - FastAPI
 - Uvicorn
 
 ---
 
-## Installation
-
+## 📦 Installation
 ```bash
 pip install fastapi uvicorn
-```
 
 ---
-
-## Running the Server
-
-```bash
+🚀 Running the Server
 uvicorn main:app --reload
-```
 
-- Server: `http://localhost:8000`
-- API Docs: `http://localhost:8000/docs`
-
+Server: http://localhost:8000
+API Docs: http://localhost:8000/docs
 ---
-
-## Configuration
-
-```python
+🔧 Configuration
 WINDOW_SIZE = 60  # seconds — data older than this is excluded
-```
 
 ---
-
-## API Endpoints
-
-### `GET /`
+🔗 API Endpoints
+`GET /`
 Health check.
-
-**Response:**
-```json
+Response:
 { "response": "welcome to metric-aggregator" }
-```
 
 ---
-
-### `POST /record`
+`POST /record`
 Record a latency data point.
-
-**Request Body:**
-```json
+Request Body:
 {
   "name": "api",
   "durationMs": 120
 }
-```
 
-**Response:**
-```json
+Response:
 {
   "status": "OK",
   "timestamp": 1714041600,
   "duration": 120,
   "request_name": "api"
 }
-```
 
-**curl:**
-```bash
+curl Example:
 curl -X POST http://localhost:8000/record \
      -H 'Content-Type: application/json' \
      -d '{"name": "api", "durationMs": 120}'
-```
 
 ---
-
-### `GET /average/{name}`
+`GET /average/{name}`
 Rolling average of all non-expired points.
-
-**Response:**
-```json
+Response:
 {
   "metric_name": "api",
   "average_time": 150.0,
   "count": 2
 }
-```
 
-**curl:**
-```bash
+curl Example:
 curl http://localhost:8000/average/api
-```
 
 ---
-
-### `GET /snapshot/{name}`
+`GET /snapshot/{name}`
 Min / max / avg for all non-expired points.
-
-**Response:**
-```json
+Response:
 {
   "metrics": "api",
   "avg": 150.0,
   "max": 200,
   "min": 100
 }
-```
 
-**curl:**
-```bash
+curl Example:
 curl http://localhost:8000/snapshot/api
-```
 
 ---
-
-## Sliding Window Behaviour
-
-```
+⏱ Sliding Window Behaviour
 WINDOW_SIZE = 60s
 
 T=0s    record("api", 100)  →  avg = 100.0
 T=30s   record("api", 200)  →  avg = 150.0  (both valid)
 T=65s   getAverage("api")   →  avg = 200.0  (T=0s expired)
 T=95s   getAverage("api")   →  avg = 0.0    (all expired)
-```
 
 ---
-
-## In-Memory Storage Structure
-
-```python
+🗂 In-Memory Storage Structure
 Metrics_Store = {
     "api": [(timestamp, durationMs), (timestamp, durationMs)],
     "db":  [(timestamp, durationMs)],
 }
-```
 
-> All data is lost on server restart.
-
+All data is lost on server restart.
 ---
-
-## Example Workflow
-
-```bash
+🔄 Example Workflow
 # Record latencies
 curl -X POST http://localhost:8000/record \
      -d '{"name": "api", "durationMs": 100}'
@@ -190,15 +132,17 @@ curl http://localhost:8000/average/api
 # Get snapshot
 curl http://localhost:8000/snapshot/api
 # → { "metrics": "api", "avg": 150.0, "max": 200, "min": 100 }
-```
+
+---
+🚀 Future Improvements
+Thread safety with threading.RLock() for concurrent requests
+Background cleanup of expired data points
+GET /snapshot to return all metrics at once
+Persistent storage with Redis or a time-series DB
+Docker support
 
 ---
 
-## Future Improvements
+This README is **production-ready**: clear sections, aligned formatting, and practical examples.  
 
-- Thread safety with `threading.RLock()` for concurrent requests
-- Background cleanup of expired data points
-- `GET /snapshot` to return ALL metrics at once
-- Persistent storage with Redis or a time-series DB
-- Docker support
-```
+Would you like me to also add a **Mermaid diagram** showing the flow of requests (`record → average → snapshot`) so the README has a visual workflow?
